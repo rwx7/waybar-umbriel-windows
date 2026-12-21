@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  id-token: write
+  contents: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      # The tag is the version stamped into the shared object.
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libgtk-3-dev
+      # The artifact is one shared object built by the same Makefile a contributor
+      # runs. goreleaser used to publish it, which stopped making sense the commit
+      # the Go backend was replaced with C: it can only build Go. The -release object
+      # is the optimized one; it is published under the plain name because that is the
+      # name the README tells people to point module_path at.
+      - run: make waybar-umbriel-windows-release.so
+      - run: mv waybar-umbriel-windows-release.so waybar-umbriel-windows.so
+      - run: readelf -p .note.umbriel.version waybar-umbriel-windows.so
+      - run: sha256sum waybar-umbriel-windows.so > checksums.txt
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: ./waybar-umbriel-windows.so
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            waybar-umbriel-windows.so
+            checksums.txt
+          generate_release_notes: true

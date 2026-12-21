@@ -1,0 +1,5 @@
+/* The throwaway bar's stylesheet. Only here because waybar refuses to start with
+ * -s pointing at a file that does not exist. */
+window {
+  color: white;
+}

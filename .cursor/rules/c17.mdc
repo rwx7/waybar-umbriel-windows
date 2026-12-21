@@ -1,0 +1,32 @@
+# C11 / C17 Coding Guidelines for AI Agents
+
+## 1. Compiler & Build Standards
+- **Standard:** Target strict ISO C17 (`-std=c17`). Do not use GNU extensions (`typeof`, statement expressions, zero-length arrays) unless explicitly requested.
+- **Verification:** Always verify changes by compiling with `-std=c17 -Wall -Wextra -Wpedantic -Werror`.
+- **POSIX Declarations:** `strdup`, `mkstemp`, `dup2` and `<sys/un.h>` are POSIX rather than ISO C, so a bare `-std=c17` declares none of them and the compiler silently assumes `int strdup()`, truncating the pointer on x86-64. The build passes `-D_DEFAULT_SOURCE` for this; do not remove it, and prefer `g_strdup` in new code.
+- **Accepted Extension:** `printf` format checking has no ISO C17 spelling (`[[format]]` is C23). `src/log.h` guards the attribute behind `__GNUC__` and exposes it as `WNW_PRINTF_LIKE`. That single guarded attribute is the only extension allowed; everything else still follows the rule above.
+- **Debug Checks:** Assume debug builds run with `-fsanitize=address,undefined` (ASan + UBSan). Never rely on signed integer overflow, unaligned pointer casts, or null pointer dereferences.
+
+## 2. Types & Constants
+- **Fixed-Width Integers:** Include `<stdint.h>` and `<stddef.h>`. Use `uint8_t`, `int32_t`, `uint64_t` for data structures and `size_t` / `ptrdiff_t` for sizes, counts, and array indices. Avoid bare `long` or `unsigned`.
+- **Booleans:** Include `<stdbool.h>` and use `bool`, `true`, `false`.
+- **Compile-Time Constants:** Use `enum { MAX_ITEMS = 1024 };` or `static const` instead of `#define` for integer constants so symbols appear in debuggers.
+- **Static Assertions:** Use `_Static_assert(expr, "msg");` to validate struct sizes, alignment, and platform assumptions at compile time.
+
+## 3. Memory Management & Safety
+- **Zero-Initialization:** Initialize all structs and stack buffers at declaration (`StructName s = {0};`). Use designated initializers (`.field = val`).
+- **No VLAs:** Never use Variable Length Arrays (`int arr[n];`). Use fixed stack buffers with bounds checks or heap/arena allocation.
+- **Allocation Sizing:** Always size allocations using the dereferenced pointer (`ptr = malloc(sizeof(*ptr) * count);`), never `sizeof(TypeName)`.
+- **Explicit Ownership:** Document who owns allocated pointers. Prefer passing caller-allocated buffers or an explicit allocator/arena struct over hidden `malloc` calls inside library functions.
+- **Safe Cleanup:** Set freed pointers to `NULL` immediately (`free(p); p = NULL;`). Use single-exit `goto cleanup;` blocks for functions acquiring multiple resources.
+
+## 4. Strings & Buffers
+- **No Null-Terminated Assumptions:** Pass `(const char *ptr, size_t len)` slices internally instead of scanning with `strlen`.
+- **Banned Functions:** Never emit `gets`, `strcpy`, `strcat`, `sprintf`, `vsprintf`, or `strncpy`. Always use `snprintf` or explicit `memcpy` with checked bounds.
+
+## 5. Functions, Macros & API Design
+- **Inline Over Macros:** Use `static inline` functions instead of function-like `#define` macros. Keep macros strictly for include guards, platform detection, or `_Generic` dispatch.
+- **Const Correctness:** Mark all read-only pointer arguments as `const T *param`.
+- **Error Handling:** Return an explicit `enum Status` (where `STATUS_OK = 0`) for fallible operations and write outputs through pointer arguments.
+- **Encapsulation:** Expose opaque pointers (`typedef struct Engine Engine;`) in public `.h` files; keep full struct layouts private inside `.c` files unless stack allocation is required.
+- **Header Guards:** Use standard `#ifndef MODULE_H` / `#define MODULE_H` / `#endif` guards in every header file.

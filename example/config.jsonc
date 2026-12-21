@@ -1,0 +1,46 @@
+// -*- mode: jsonc -*-
+// Dev-loop config for the Umbriel window-minimap module.
+// Run it with: waybar -c example/config.jsonc -s example/style.css
+// Copied from the owner's live module block, jinja removed, module renamed.
+[
+  {
+    "name": "hbar",
+    "layer": "top",
+    "position": "top",
+    "exclusive": true,
+    "passthrough": false,
+    "spacing": 0,
+    "margin": "0 0",
+
+    "modules-center": ["cffi/umbriel-windows"],
+
+    "cffi/umbriel-windows": {
+      // Change this one line: Waybar hands module_path straight to dlopen,
+      // which expands neither ~ nor $HOME, so it has to be an absolute path.
+      "module_path": "/home/ccc/.config/waybar/waybar-umbriel-windows.so",
+      "options": {
+        "mode": "graphical",
+        "rules": [
+          { "app-id": "Alacritty", "class": "alacritty" },
+          { "title": "YouTube Music$", "class": "youtube-music" }
+        ],
+        "symbols": {
+          "unfocused": "⋅",
+          "focused": "⊙",
+          "unfocused-floating": "∗",
+          "focused-floating": "⊛"
+        },
+        "column-borders": 2,
+        "spacing": 3,
+        "show-floating": "never"
+      },
+      "actions": {
+        // Waybar hands these straight to Umbriel, so they must be Umbriel action
+        // names -- `umbriel msg --help` lists them. Anything that takes no arguments
+        // works; something that names a window is refused.
+        "on-scroll-up": "layout-scroll-left",
+        "on-scroll-down": "layout-scroll-right"
+      }
+    }
+  }
+]

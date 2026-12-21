@@ -1,0 +1,23 @@
+// A throwaway bar for checking the module without touching anyone's session.
+//
+//   python3 test/fake_socket.py /tmp/umbriel-fake.sock 2 3 &
+//   UMBRIEL_SOCKET=/tmp/umbriel-fake.sock waybar -c test/live/config.jsonc -s test/live/style.css
+//
+// background layer and non-exclusive so it cannot steal clicks or push the real bar
+// anywhere. The module_path is absolute because Waybar has no variable in a config;
+// edit it if the repo moves. Drop UMBRIEL_SOCKET to point the same config at the real
+// compositor.
+{
+  "layer": "background",
+  "position": "bottom",
+  "height": 22,
+  "exclusive": false,
+  "modules-left": ["cffi/umbriel-windows"],
+  "cffi/umbriel-windows": {
+    "module_path": "/home/ccc/lab/waybar-umbriel-windows/waybar-umbriel-windows-debug.so",
+    "options": {
+      "mode": "graphical",
+      "show-floating": "auto"
+    }
+  }
+}

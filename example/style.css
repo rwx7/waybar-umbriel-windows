@@ -1,0 +1,26 @@
+/* Dev-loop stylesheet for the Umbriel window-minimap module.
+   README.md lists every selector this module supports. */
+
+.cffi-umbriel-windows .tile {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.cffi-umbriel-windows .tile:hover {
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.cffi-umbriel-windows .tile:active {
+  background-color: rgb(255, 255, 255);
+}
+
+/* 1px top + 1px bottom is what "column-borders": 2 in example/config.jsonc pays for. */
+.cffi-umbriel-windows .column {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+/* Text mode: pick a font that contains the symbols the config asks for. */
+.cffi-umbriel-windows label {
+  font-family: Uiua386;
+  font-size: 18px;
+  margin-top: -2px;
+}

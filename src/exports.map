@@ -1,0 +1,20 @@
+/* Only the Waybar CFFI surface leaves this module.
+ *
+ * Without this, the .so exports 84 extra symbols: the module's own 46 functions and
+ * the entire vendored cJSON API. Waybar can load more than one CFFI module, and two
+ * that each vendor cJSON would bind to whichever copy the loader saw first -- a
+ * wrong-version cJSON in the wrong module is a heap corruption bug that points at
+ * neither of them. An anonymous version tag hides the rest without touching a line
+ * of C, so the declarations in Waybar's own header stay as they are.
+ */
+{
+  global:
+    wbcffi_version;
+    wbcffi_init;
+    wbcffi_deinit;
+    wbcffi_update;
+    wbcffi_refresh;
+    wbcffi_doaction;
+  local:
+    *;
+};

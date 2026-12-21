@@ -1,0 +1,1 @@
+- Before modifying C files, read .cursor/rules/c17.mdc

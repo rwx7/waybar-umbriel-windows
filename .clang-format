@@ -1,0 +1,59 @@
+# This file describes the code as it is written, so that `runt format` is close to a
+# no-op and a formatting commit stays small. Every deviation from LLVM below is a
+# reading of the existing sources, measured rather than assumed: LLVM's defaults as this
+# file first had them rewrite 1884 lines across 32 of the 46 files this applies to,
+# where this leaves 597 lines in 20 files, and 468 in 19 once test/fixtures.h -- JSON
+# packed by hand, which no formatter can pack the same way -- is set aside. What is left
+# is mostly clang-format joining calls that were split by hand, which it always does.
+
+BasedOnStyle: LLVM
+
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# Line length. 110 because the test fixtures are JSON packed by hand to about that
+# width; at 100 clang-format re-wraps 81 lines that cannot be packed any tighter.
+ColumnLimit: 110
+
+# Braces. Attach everywhere except a function body, which has always opened on its own
+# line here. Not Allman: control statements attach their brace, and Allman moves them.
+BreakBeforeBraces: Attach
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Pointers. Right is what puts the star on the name -- `char *layout` -- which is how
+# every declaration in this repo reads.
+PointerAlignment: Right
+DerivePointerAlignment: false
+
+# Spacing
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: false
+# Braced initializers keep their spaces: `{ .x = px, .y = py }`, not `{.x = px}`.
+Cpp11BracedListStyle: false
+
+# Comments. This repo's comments are prose that someone wrapped by hand, and a
+# rewriter that re-flows them changes lines no one edited for a reason.
+ReflowComments: false
+
+# Blank lines. A run of them survives, so formatting does not delete the breathing
+# space between sections of a long function.
+MaxEmptyLinesToKeep: 4
+
+# Labels. `fail:` and `cleanup:` sit at column zero, inside the function.
+IndentGotoLabels: false
+
+# Alignment
+AlignTrailingComments: true
+AlignConsecutiveDeclarations: false
+AlignConsecutiveAssignments: false
+
+# Includes
+# SortIncludes: true
+
+# Switch statements
+IndentCaseLabels: false

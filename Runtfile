@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+# Build and copy the file
+build() {
+	echo "Building waybar-umbriel-windows.so"
+	make waybar-umbriel-windows.so
+
+	echo "Copying to ~/.config/waybar/."
+	cp waybar-umbriel-windows.so ~/.config/waybar/.
+}
+
+# Format the .c and .h files this repo owns; vendor/ is left alone.
+#
+# `git ls-files` is the list, so build artifacts are never picked up while a file that
+# is not committed yet still is (-co adds those, --exclude-standard keeps ignored ones
+# out). vendor/ is cJSON and Unity, which came from elsewhere and go back the same way.
+format() {
+	git ls-files -co --exclude-standard -z '*.c' '*.h' \
+		| grep -zv '^vendor/' \
+		| xargs -0 -r clang-format -i
+}
+
+# The object people actually run: -O2 instead of the compiler default. `build` stays
+# unoptimized on purpose, because a rebuild in the middle of a debugging session
+# should be instant and the sanitizer suites need -O0 diagnostics. Run this before
+# judging how the bar feels, and restart waybar to load it.
+build_release() {
+	echo "Building waybar-umbriel-windows-release.so (-O2)"
+	make waybar-umbriel-windows-release.so
+
+	echo "Copying to ~/.config/waybar/waybar-umbriel-windows.so"
+	cp waybar-umbriel-windows-release.so ~/.config/waybar/waybar-umbriel-windows.so
+}
